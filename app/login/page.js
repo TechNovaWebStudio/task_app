@@ -1,11 +1,11 @@
 'use client';
+
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { useForm } from 'react-hook-form';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mail, Lock, Eye, EyeOff, CheckSquare, CheckCircle2, AlertCircle } from 'lucide-react';
-import Link from 'next/link';
+import { Mail, Lock, Eye, EyeOff, CheckSquare, CheckCircle2, AlertCircle, Target, BarChart3 } from 'lucide-react';
 
 export default function LoginPage() {
   const { login, isAuthenticated, loading: authLoading } = useAuth();
@@ -37,226 +37,180 @@ export default function LoginPage() {
 
   if (authLoading || isAuthenticated) {
     return (
-      <div className="flex h-screen items-center justify-center bg-gray-50">
-        <div className="h-12 w-12 animate-spin rounded-full border-4 border-purple-200 border-t-purple-600"></div>
+      <div className="flex h-screen items-center justify-center bg-[var(--bg)]">
+        <div className="h-10 w-10 animate-spin rounded-full border-3 border-purple-200 border-t-purple-600" />
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
-      {/* Left side panel (hidden on mobile) */}
-      <div className="hidden lg:flex w-1/2 bg-gradient-to-br from-violet-600 to-indigo-800 text-white flex-col justify-between p-12 relative overflow-hidden">
-        {/* Decorative background elements */}
-        <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-          <div className="absolute -top-[20%] -left-[10%] w-[50%] h-[50%] rounded-full bg-white/5 blur-[120px]" />
-          <div className="absolute bottom-[10%] -right-[10%] w-[60%] h-[60%] rounded-full bg-violet-400/10 blur-[100px]" />
-        </div>
+    <div className="flex min-h-screen w-full overflow-x-hidden bg-white">
+      {/* Left branding panel */}
+      <div className="hidden lg:flex w-1/2 bg-gradient-to-br from-violet-700 via-purple-700 to-indigo-800 text-white flex-col justify-between p-12 relative overflow-hidden">
+        <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-white/5 blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-indigo-400/15 blur-3xl pointer-events-none" />
 
-        <div className="mt-12 relative z-10">
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="flex items-center gap-3 mb-12"
-          >
-            <div className="p-3 bg-white/10 rounded-xl backdrop-blur-md shadow-lg border border-white/20">
-              <CheckSquare className="w-8 h-8 text-white" />
+        <div className="relative z-10 space-y-10 mt-6">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 bg-white/15 rounded-xl backdrop-blur-md border border-white/20 flex items-center justify-center">
+              <CheckSquare className="w-6 h-6 text-white" />
             </div>
-            <span className="text-3xl font-bold tracking-tight">TodoApp</span>
-          </motion.div>
+            <div>
+              <span className="text-2xl font-extrabold tracking-tight block leading-none">TodoApp</span>
+              <span className="text-xs text-purple-200">Productivity Platform</span>
+            </div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-          >
-            <h1 className="text-5xl font-extrabold mb-6 leading-tight tracking-tight">
-              Premium Task <br/>Management
+          <div className="space-y-4 max-w-md">
+            <h1 className="text-4xl font-extrabold leading-tight tracking-tight">
+              Plan your year. Master every day.
             </h1>
-            <p className="text-lg text-indigo-100 mb-12 max-w-md leading-relaxed">
-              Boost your productivity, manage tasks efficiently, and never miss a deadline again.
+            <p className="text-base text-indigo-100 leading-relaxed">
+              Manage multi-date tasks, schedule with precision, track annual goals, and measure real progress with live analytics.
             </p>
+          </div>
 
-            <div className="space-y-6">
-              {[
-                'Organize tasks with smart categories',
-                'Track progress with visual reports',
-                'Stay on schedule with reminders'
-              ].map((feature, i) => (
-                <motion.div 
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.5, delay: 0.2 + (i * 0.1) }}
-                  key={i} 
-                  className="flex items-center gap-4 text-indigo-50 bg-white/5 p-4 rounded-xl border border-white/10 backdrop-blur-sm max-w-md"
-                >
-                  <div className="p-1 rounded-full bg-indigo-400/30">
-                    <CheckCircle2 className="w-6 h-6 text-indigo-200" />
-                  </div>
-                  <span className="text-lg font-medium">{feature}</span>
-                </motion.div>
-              ))}
-            </div>
-          </motion.div>
+          <div className="space-y-3 max-w-md">
+            {[
+              { icon: CheckCircle2, text: 'Multi-date task scheduling with per-date completion' },
+              { icon: Target, text: 'Year Goals linked directly to daily tasks' },
+              { icon: BarChart3, text: 'Daily, weekly, monthly & yearly analytics' },
+            ].map((item) => (
+              <div
+                key={item.text}
+                className="flex items-center gap-3 text-sm text-indigo-50 bg-white/10 px-4 py-3 rounded-xl border border-white/10 backdrop-blur-sm"
+              >
+                <item.icon className="w-5 h-5 text-purple-200 flex-shrink-0" />
+                <span className="font-medium">{item.text}</span>
+              </div>
+            ))}
+          </div>
         </div>
 
-        <motion.div 
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5, delay: 0.5 }}
-          className="text-sm text-indigo-200/60 font-medium relative z-10"
-        >
-          © {new Date().getFullYear()} TodoApp Inc. All rights reserved.
-        </motion.div>
+        <p className="text-xs text-indigo-200/70 relative z-10">
+          © {new Date().getFullYear()} TodoApp. Built for focused execution.
+        </p>
       </div>
 
-      {/* Right side login form */}
-      <div className="flex-1 flex flex-col justify-center px-4 sm:px-6 lg:flex-none lg:w-1/2 lg:px-20 xl:px-24 bg-white relative">
-        <motion.div 
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.5 }}
-          className="w-full max-w-sm mx-auto lg:w-96"
+      {/* Right login form */}
+      <div className="flex-1 flex flex-col justify-center px-5 sm:px-8 lg:px-16 py-10 bg-white min-w-0">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3 }}
+          className="w-full max-w-sm mx-auto"
         >
-          <div className="lg:hidden flex items-center gap-3 mb-10 justify-center">
-            <div className="p-2 bg-gradient-to-br from-violet-600 to-indigo-700 rounded-xl shadow-md">
-              <CheckSquare className="w-7 h-7 text-white" />
+          <div className="lg:hidden flex items-center gap-2.5 mb-8 justify-center">
+            <div className="w-9 h-9 bg-gradient-to-br from-purple-600 to-indigo-600 rounded-xl flex items-center justify-center shadow-sm">
+              <CheckSquare className="w-5 h-5 text-white" />
             </div>
-            <span className="text-3xl font-bold text-gray-900 tracking-tight">TodoApp</span>
+            <span className="text-2xl font-extrabold text-gray-900 tracking-tight">TodoApp</span>
           </div>
 
           <div>
-            <h2 className="mt-6 text-3xl font-extrabold text-gray-900 tracking-tight">
-              Welcome Back! 👋
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
+              Welcome back
             </h2>
-            <p className="mt-2 text-base text-gray-600">
-              Please sign in to your account
+            <p className="mt-1.5 text-sm text-gray-500">
+              Sign in to access your tasks, calendar, and year goals.
             </p>
           </div>
 
-          <div className="mt-10">
+          <div className="mt-8">
             <AnimatePresence>
               {loginError && (
                 <motion.div
                   initial={{ opacity: 0, height: 0, marginBottom: 0 }}
-                  animate={{ opacity: 1, height: 'auto', marginBottom: 24 }}
+                  animate={{ opacity: 1, height: 'auto', marginBottom: 16 }}
                   exit={{ opacity: 0, height: 0, marginBottom: 0 }}
-                  className="rounded-xl bg-red-50 p-4 border border-red-100 shadow-sm overflow-hidden"
+                  className="rounded-xl bg-red-50 p-3.5 border border-red-100 overflow-hidden"
                 >
-                  <div className="flex">
-                    <div className="flex-shrink-0">
-                      <AlertCircle className="h-5 w-5 text-red-500" />
-                    </div>
-                    <div className="ml-3">
-                      <h3 className="text-sm font-medium text-red-800">{loginError}</h3>
-                    </div>
+                  <div className="flex items-center gap-2.5">
+                    <AlertCircle className="h-4 w-4 text-red-500 flex-shrink-0" />
+                    <p className="text-xs sm:text-sm font-medium text-red-800">{loginError}</p>
                   </div>
                 </motion.div>
               )}
             </AnimatePresence>
 
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                <label htmlFor="login-email" className="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5">
                   Email Address
                 </label>
-                <div className="relative rounded-lg shadow-sm">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                    <Mail className={`h-5 w-5 ${errors.email ? 'text-red-400' : 'text-gray-400'}`} />
-                  </div>
+                <div className="relative">
+                  <Mail className={`absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 pointer-events-none ${errors.email ? 'text-red-400' : 'text-gray-400'}`} />
                   <input
+                    id="login-email"
                     type="email"
-                    {...register('email', { 
+                    autoComplete="email"
+                    {...register('email', {
                       required: 'Email is required',
                       pattern: {
                         value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                        message: 'Invalid email address'
-                      }
+                        message: 'Invalid email address',
+                      },
                     })}
-                    className={`block w-full pl-11 sm:text-sm rounded-xl border ${
-                      errors.email 
-                        ? 'border-red-300 text-red-900 focus:ring-red-500 focus:border-red-500 bg-red-50/50' 
-                        : 'border-gray-200 focus:ring-violet-500 focus:border-violet-500 bg-gray-50/50 focus:bg-white'
-                    } py-3.5 transition-colors duration-200`}
+                    className={`block w-full pl-10 pr-4 py-3 text-sm rounded-xl border outline-none transition-all ${
+                      errors.email
+                        ? 'border-red-300 bg-red-50/40 focus:ring-2 focus:ring-red-200'
+                        : 'border-gray-200 bg-gray-50/60 focus:bg-white focus:border-purple-400 focus:ring-2 focus:ring-purple-500/20'
+                    }`}
                     placeholder="you@example.com"
                   />
                 </div>
-                {errors.email && (
-                  <motion.p initial={{opacity:0, y:-10}} animate={{opacity:1, y:0}} className="mt-2 text-sm text-red-600">
-                    {errors.email.message}
-                  </motion.p>
-                )}
+                {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email.message}</p>}
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                <label htmlFor="login-password" className="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5">
                   Password
                 </label>
-                <div className="relative rounded-lg shadow-sm">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                    <Lock className={`h-5 w-5 ${errors.password ? 'text-red-400' : 'text-gray-400'}`} />
-                  </div>
+                <div className="relative">
+                  <Lock className={`absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 pointer-events-none ${errors.password ? 'text-red-400' : 'text-gray-400'}`} />
                   <input
-                    type={showPassword ? "text" : "password"}
-                    {...register('password', { 
+                    id="login-password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    {...register('password', {
                       required: 'Password is required',
-                      minLength: { value: 6, message: 'Password must be at least 6 characters' }
+                      minLength: { value: 6, message: 'Password must be at least 6 characters' },
                     })}
-                    className={`block w-full pl-11 pr-11 sm:text-sm rounded-xl border ${
-                      errors.password 
-                        ? 'border-red-300 text-red-900 focus:ring-red-500 focus:border-red-500 bg-red-50/50' 
-                        : 'border-gray-200 focus:ring-violet-500 focus:border-violet-500 bg-gray-50/50 focus:bg-white'
-                    } py-3.5 transition-colors duration-200`}
+                    className={`block w-full pl-10 pr-11 py-3 text-sm rounded-xl border outline-none transition-all ${
+                      errors.password
+                        ? 'border-red-300 bg-red-50/40 focus:ring-2 focus:ring-red-200'
+                        : 'border-gray-200 bg-gray-50/60 focus:bg-white focus:border-purple-400 focus:ring-2 focus:ring-purple-500/20'
+                    }`}
                     placeholder="••••••••"
                   />
-                  <div className="absolute inset-y-0 right-0 pr-3 flex items-center">
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="text-gray-400 hover:text-gray-600 focus:outline-none transition-colors p-1"
-                    >
-                      {showPassword ? (
-                        <EyeOff className="h-5 w-5" />
-                      ) : (
-                        <Eye className="h-5 w-5" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-                {errors.password && (
-                  <motion.p initial={{opacity:0, y:-10}} animate={{opacity:1, y:0}} className="mt-2 text-sm text-red-600">
-                    {errors.password.message}
-                  </motion.p>
-                )}
-              </div>
-
-              <div className="flex items-center justify-end">
-                <div className="text-sm">
-                  <button type="button" className="font-medium text-violet-600 hover:text-violet-500 transition-colors">
-                    Forgot Password?
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
+                {errors.password && <p className="mt-1 text-xs text-red-600">{errors.password.message}</p>}
               </div>
 
-              <div>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full flex justify-center items-center py-3.5 px-4 border border-transparent rounded-xl shadow-md text-sm font-medium text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-violet-500 disabled:opacity-70 disabled:cursor-not-allowed transition-all duration-200"
-                >
-                  {isSubmitting ? (
-                    <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
-                  ) : (
-                    'Sign In'
-                  )}
-                </button>
-              </div>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full flex justify-center items-center py-3 px-4 rounded-xl shadow-sm text-sm font-bold text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 disabled:opacity-65 transition-all mt-2"
+              >
+                {isSubmitting ? (
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                ) : (
+                  'Sign In'
+                )}
+              </button>
             </form>
 
-            <div className="mt-10 text-center text-sm text-gray-500 font-medium">
-              Don't have an account? <span className="text-gray-800">Contact Admin</span>
-            </div>
+            <p className="mt-6 text-center text-xs text-gray-500">
+              Need access or a password reset? Contact your workspace administrator.
+            </p>
           </div>
         </motion.div>
       </div>

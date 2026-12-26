@@ -26,7 +26,7 @@ import TaskCard from './TaskCard';
 /* ─────────────────────────────────────────────────────
    SortableTaskItem — single draggable row
 ───────────────────────────────────────────────────── */
-function SortableTaskItem({ task, reorderMode, onView, onEdit, onDelete, onComplete, isDragOverlay }) {
+function SortableTaskItem({ task, reorderMode, onView, onEdit, onDelete, onComplete, selectable, selected, onSelect }) {
   const {
     attributes,
     listeners,
@@ -86,6 +86,9 @@ function SortableTaskItem({ task, reorderMode, onView, onEdit, onDelete, onCompl
           onEdit={onEdit}
           onDelete={onDelete}
           onComplete={onComplete}
+          selectable={selectable && !reorderMode}
+          selected={selected}
+          onSelect={onSelect}
         />
       </div>
     </div>
@@ -134,6 +137,9 @@ export default function DraggableTaskList({
   onComplete,
   onReorder,
   reorderMode = false,
+  selectable = false,
+  selectedIds = [],
+  onSelect,
 }) {
   const [localTasks, setLocalTasks] = useState(tasks);
   const [activeTask, setActiveTask] = useState(null);
@@ -232,6 +238,9 @@ export default function DraggableTaskList({
               onEdit={onEdit}
               onDelete={onDelete}
               onComplete={onComplete}
+              selectable={selectable}
+              selected={selectedIds.includes(task._id)}
+              onSelect={onSelect}
             />
           ))}
         </div>

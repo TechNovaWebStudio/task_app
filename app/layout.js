@@ -10,15 +10,15 @@ const inter = Inter({
 });
 
 export const metadata = {
-  title: 'TodoApp — Premium Task Management',
-  description: 'A professional task management application to organize, track, and complete your work efficiently.',
-  keywords: 'todo, task management, productivity, tasks, calendar, reports',
+  title: 'TodoApp — Productivity, Tasks & Year Goals',
+  description: 'A modern productivity platform to organize tasks, schedule multi-date workflows, track year goals, and analyze your progress.',
+  keywords: 'todo, task management, year goals, productivity, tasks, calendar, reports',
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${inter.variable}`}>
-      <body className="min-h-screen flex flex-col bg-[#F8FAFC]">
+      <body className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--text-primary)] overflow-x-hidden">
         <AuthProvider>
           {children}
           <Toaster

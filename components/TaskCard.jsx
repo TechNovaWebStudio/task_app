@@ -1,10 +1,25 @@
 'use client';
 
+import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { Eye, Edit2, Trash2, Calendar, Clock, CheckCircle2, Circle, Tag, GripVertical } from 'lucide-react';
+import {
+  Eye, Edit2, Trash2, Calendar, Clock, CheckCircle2, Circle, Tag, GripVertical, Target, Flag,
+} from 'lucide-react';
 import { getTodayString, isToday, isFutureDate } from '@/utils/dateUtils';
+import { getPriorityMeta } from '@/utils/goalUtils';
 
-export default function TaskCard({ task, onView, onEdit, onDelete, onComplete, showDragHandle = false, dragHandleProps = {} }) {
+export default function TaskCard({
+  task,
+  onView,
+  onEdit,
+  onDelete,
+  onComplete,
+  showDragHandle = false,
+  dragHandleProps = {},
+  selectable = false,
+  selected = false,
+  onSelect,
+}) {
   if (!task) return null;
 
   const todayStr = getTodayString();
@@ -19,41 +34,53 @@ export default function TaskCard({ task, onView, onEdit, onDelete, onComplete, s
   if (taskDateStr) {
     const [y, m, d] = taskDateStr.split('-');
     const dateObj = new Date(parseInt(y, 10), parseInt(m, 10) - 1, parseInt(d, 10));
-    if (isToday(taskDateStr)) {
-      dueText = 'Today';
-    } else {
-      dueText = dateObj.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-    }
+    dueText = isToday(taskDateStr)
+      ? 'Today'
+      : dateObj.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
     if (!isCompleted && taskDateStr < todayStr) {
       isOverdue = true;
     }
   }
 
   const occurrenceTime = task.time || task.dueTime || '';
+  const priorityMeta = getPriorityMeta(task.priority);
+  const linkedGoal = typeof task.goalId === 'object' && task.goalId ? task.goalId : null;
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8 }}
+      initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      whileHover={{ y: -1, boxShadow: '0 8px 24px rgba(0, 0, 0, 0.08)' }}
-      transition={{ duration: 0.2 }}
-      className={`bg-white rounded-2xl border transition-all duration-200 relative overflow-hidden group ${
-        isCompleted
-          ? 'border-gray-100 bg-gray-50/50 opacity-80'
+      transition={{ duration: 0.18 }}
+      className={`bg-white rounded-2xl border transition-all duration-200 relative overflow-hidden group min-w-0 ${
+        selected
+          ? 'border-purple-400 ring-2 ring-purple-100'
+          : isCompleted
+          ? 'border-gray-100 bg-gray-50/40 opacity-85'
           : isOverdue
-          ? 'border-red-200'
-          : 'border-gray-200 hover:border-purple-200'
+          ? 'border-red-200 hover:border-red-300'
+          : 'border-gray-200/80 hover:border-purple-200 hover:shadow-[0_4px_12px_rgba(15,23,42,0.05)]'
       }`}
     >
       {/* Status accent bar */}
-      <div className={`absolute left-0 top-0 bottom-0 w-1 rounded-l-2xl ${
-        isCompleted ? 'bg-emerald-400' : isOverdue ? 'bg-red-400' : 'bg-purple-400'
-      }`} />
+      <div
+        className={`absolute left-0 top-0 bottom-0 w-1 ${
+          isCompleted ? 'bg-emerald-500' : isOverdue ? 'bg-red-500' : 'bg-purple-500'
+        }`}
+      />
 
-      <div className="pl-4 pr-4 pt-4 pb-3">
-        {/* Top Row: Checkbox + Title */}
-        <div className="flex items-start gap-3">
-          {/* Drag handle (when in reorder mode) */}
+      <div className="pl-4 pr-3.5 sm:pr-4 pt-3.5 pb-3">
+        {/* Top Row: Selection/Drag + Completion + Title */}
+        <div className="flex items-start gap-2.5 sm:gap-3 min-w-0">
+          {selectable && (
+            <input
+              type="checkbox"
+              checked={selected}
+              onChange={(e) => onSelect?.(task._id, e.target.checked)}
+              className="mt-1 w-4 h-4 rounded accent-purple-600 cursor-pointer flex-shrink-0"
+              aria-label={`Select ${task.title}`}
+            />
+          )}
+
           {showDragHandle && (
             <div
               {...dragHandleProps}
@@ -65,12 +92,21 @@ export default function TaskCard({ task, onView, onEdit, onDelete, onComplete, s
             </div>
           )}
 
-          {/* Completion Checkbox */}
           <button
-            onClick={() => !isCompletionDisabled && onComplete(task._id, !isCompleted)}
+            type="button"
+            onClick={() => !isCompletionDisabled && onComplete?.(task._id, !isCompleted)}
             disabled={isCompletionDisabled}
-            className={`flex-shrink-0 mt-0.5 focus:outline-none transition-all ${isCompletionDisabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'}`}
-            title={isCompletionDisabled ? 'Future tasks cannot be completed before their date' : isCompleted ? 'Mark as pending' : 'Mark as completed'}
+            className={`flex-shrink-0 mt-0.5 focus:outline-none transition-colors ${
+              isCompletionDisabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'
+            }`}
+            title={
+              isCompletionDisabled
+                ? 'Future tasks cannot be completed before their date'
+                : isCompleted
+                ? 'Mark as pending'
+                : 'Mark as completed'
+            }
+            aria-label={isCompleted ? 'Mark as pending' : 'Mark as completed'}
           >
             {isCompleted ? (
               <CheckCircle2 className="w-5 h-5 text-emerald-500" />
@@ -79,9 +115,8 @@ export default function TaskCard({ task, onView, onEdit, onDelete, onComplete, s
             )}
           </button>
 
-          {/* Title + Description */}
           <div className="flex-1 min-w-0">
-            <h4 className={`text-sm font-bold leading-snug ${isCompleted ? 'text-gray-400 line-through' : 'text-gray-900'}`}>
+            <h4 className={`text-sm font-bold leading-snug break-words ${isCompleted ? 'text-gray-400 line-through' : 'text-gray-900'}`}>
               {task.title}
             </h4>
 
@@ -91,85 +126,107 @@ export default function TaskCard({ task, onView, onEdit, onDelete, onComplete, s
               </p>
             )}
 
-            {/* Tags */}
-            {task.tags && task.tags.length > 0 && (
-              <div className="flex flex-wrap gap-1 mt-2">
-                {task.tags.slice(0, 4).map(tag => (
-                  <span key={tag} className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-50 text-purple-700 border border-purple-100">
-                    <Tag className="w-2 h-2" />
+            {/* Linked Goal + Tags */}
+            {(linkedGoal || (task.tags && task.tags.length > 0)) && (
+              <div className="flex flex-wrap gap-1.5 mt-2">
+                {linkedGoal && (
+                  <Link
+                    href={`/goals/${linkedGoal._id}`}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100 hover:bg-indigo-100 transition-colors max-w-[200px] truncate"
+                    title={`Linked Goal: ${linkedGoal.title}`}
+                  >
+                    <Target className="w-2.5 h-2.5 flex-shrink-0" />
+                    <span className="truncate">{linkedGoal.title}</span>
+                  </Link>
+                )}
+                {task.tags?.slice(0, 4).map((tag) => (
+                  <span
+                    key={tag}
+                    className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-50 text-purple-700 border border-purple-100"
+                  >
+                    <Tag className="w-2.5 h-2.5" />
                     {tag}
                   </span>
                 ))}
-                {task.tags.length > 4 && (
-                  <span className="text-[10px] text-gray-400 font-semibold">+{task.tags.length - 4}</span>
+                {task.tags?.length > 4 && (
+                  <span className="text-[10px] text-gray-400 font-semibold self-center">+{task.tags.length - 4}</span>
                 )}
               </div>
             )}
           </div>
         </div>
 
-        {/* Bottom Row: Meta info + Status + Actions */}
-        <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100 flex-wrap gap-2">
-          {/* Left: meta badges */}
-          <div className="flex items-center gap-2 flex-wrap text-xs">
-            {/* Category */}
+        {/* Bottom Row: Meta badges + Actions */}
+        <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-gray-100 flex-wrap gap-2">
+          <div className="flex items-center gap-1.5 flex-wrap text-xs">
             {task.category && (
-              <span className="px-2 py-0.5 rounded-lg bg-gray-100 text-gray-600 font-semibold text-[10px]">
+              <span className="px-2 py-0.5 rounded-md bg-gray-100 text-gray-600 font-semibold text-[10px]">
                 {task.category}
               </span>
             )}
 
-            {/* Time */}
+            <span className={`inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${priorityMeta.badgeClass}`}>
+              <Flag className="w-2.5 h-2.5" />
+              {priorityMeta.label}
+            </span>
+
             {occurrenceTime && (
-              <span className="flex items-center gap-1 text-gray-500 font-medium text-[10px] bg-gray-100 px-2 py-0.5 rounded-lg">
-                <Clock className="w-3 h-3 text-purple-400" />
+              <span className="inline-flex items-center gap-1 text-purple-700 font-semibold text-[10px] bg-purple-50 px-2 py-0.5 rounded-md tabular-nums">
+                <Clock className="w-3 h-3" />
                 {occurrenceTime}
               </span>
             )}
 
-            {/* Date */}
             {taskDateStr && (
-              <span className={`flex items-center gap-1 font-semibold text-[10px] px-2 py-0.5 rounded-lg ${
-                isOverdue ? 'text-red-600 bg-red-50' :
-                dueText === 'Today' ? 'text-purple-600 bg-purple-50' :
-                'text-gray-500 bg-gray-100'
-              }`}>
+              <span
+                className={`inline-flex items-center gap-1 font-semibold text-[10px] px-2 py-0.5 rounded-md ${
+                  isOverdue
+                    ? 'text-red-600 bg-red-50'
+                    : dueText === 'Today'
+                    ? 'text-purple-600 bg-purple-50'
+                    : 'text-gray-500 bg-gray-100'
+                }`}
+              >
                 <Calendar className="w-3 h-3" />
-                {dueText}
+                {isOverdue ? `Overdue · ${dueText}` : dueText}
               </span>
             )}
-
-            {/* Status */}
-            <span className={`font-bold text-[10px] px-2 py-0.5 rounded-full ${
-              isCompleted ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
-            }`}>
-              {isCompleted ? '✓ Completed' : 'Pending'}
-            </span>
           </div>
 
-          {/* Right: action icons — always visible on mobile, hover on desktop */}
-          <div className="flex items-center gap-0.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-            <button
-              onClick={() => onView(task)}
-              className="p-1.5 text-gray-400 hover:text-purple-600 rounded-lg hover:bg-purple-50 transition-colors"
-              title="View details"
-            >
-              <Eye className="w-3.5 h-3.5" />
-            </button>
-            <button
-              onClick={() => onEdit(task)}
-              className="p-1.5 text-gray-400 hover:text-blue-600 rounded-lg hover:bg-blue-50 transition-colors"
-              title="Edit task"
-            >
-              <Edit2 className="w-3.5 h-3.5" />
-            </button>
-            <button
-              onClick={() => onDelete(task._id)}
-              className="p-1.5 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors"
-              title="Delete task"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-            </button>
+          <div className="flex items-center gap-0.5 opacity-100 sm:opacity-75 sm:group-hover:opacity-100 transition-opacity">
+            {onView && (
+              <button
+                type="button"
+                onClick={() => onView(task)}
+                className="p-1.5 text-gray-400 hover:text-purple-600 rounded-lg hover:bg-purple-50 transition-colors"
+                title="View details"
+                aria-label="View details"
+              >
+                <Eye className="w-3.5 h-3.5" />
+              </button>
+            )}
+            {onEdit && (
+              <button
+                type="button"
+                onClick={() => onEdit(task)}
+                className="p-1.5 text-gray-400 hover:text-blue-600 rounded-lg hover:bg-blue-50 transition-colors"
+                title="Edit task"
+                aria-label="Edit task"
+              >
+                <Edit2 className="w-3.5 h-3.5" />
+              </button>
+            )}
+            {onDelete && (
+              <button
+                type="button"
+                onClick={() => onDelete(task._id)}
+                className="p-1.5 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors"
+                title="Delete task"
+                aria-label="Delete task"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
         </div>
       </div>

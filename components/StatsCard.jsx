@@ -3,91 +3,56 @@
 import { motion } from 'framer-motion';
 import { TrendingUp, TrendingDown } from 'lucide-react';
 
-export default function StatsCard({ title, value, icon: Icon, color = 'purple', bgColor, trend, trendValue, trendLabel }) {
-  const getGradient = (c) => {
-    const gradients = {
-      purple: 'from-purple-500 to-indigo-600',
-      green: 'from-emerald-400 to-emerald-600',
-      orange: 'from-amber-400 to-orange-500',
-      red: 'from-red-400 to-rose-600',
-      blue: 'from-blue-400 to-cyan-500'
-    };
-    return gradients[c] || gradients.purple;
-  };
+const colorConfig = {
+  purple: { iconBg: 'bg-purple-50 text-purple-600 border-purple-100', bar: 'from-purple-600 to-indigo-600' },
+  green: { iconBg: 'bg-emerald-50 text-emerald-600 border-emerald-100', bar: 'from-emerald-500 to-teal-500' },
+  orange: { iconBg: 'bg-amber-50 text-amber-600 border-amber-100', bar: 'from-amber-400 to-orange-500' },
+  red: { iconBg: 'bg-red-50 text-red-600 border-red-100', bar: 'from-red-500 to-rose-500' },
+  blue: { iconBg: 'bg-sky-50 text-sky-600 border-sky-100', bar: 'from-sky-500 to-indigo-500' },
+};
 
-  const getShadow = (c) => {
-    const shadows = {
-      purple: 'shadow-purple-200',
-      green: 'shadow-emerald-200',
-      orange: 'shadow-orange-200',
-      red: 'shadow-red-200',
-      blue: 'shadow-blue-200'
-    };
-    return shadows[c] || shadows.purple;
-  };
-
-  const strokeColor = {
-    purple: '#7c3aed',
-    green: '#10b981',
-    orange: '#f59e0b',
-    red: '#ef4444',
-    blue: '#3b82f6'
-  }[color] || '#7c3aed';
+export default function StatsCard({ title, value, icon: Icon, color = 'purple', subtitle, trend, trendValue, trendLabel }) {
+  const cfg = colorConfig[color] || colorConfig.purple;
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      whileHover={{ y: -5, scale: 1.01 }}
-      transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-      className="bg-white rounded-3xl p-4 sm:p-6 border border-gray-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden group"
+      transition={{ duration: 0.25 }}
+      className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/75 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:shadow-[0_4px_12px_rgba(15,23,42,0.06)] transition-shadow min-w-0"
     >
-      <div className="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-gradient-to-br opacity-5 rounded-full blur-2xl group-hover:opacity-10 transition-opacity" />
-      
-      <div className="flex items-start justify-between mb-4 sm:mb-6 relative z-10">
-        <div>
-          <p className="text-[10px] sm:text-sm font-semibold text-gray-500 mb-1 sm:mb-2">{title}</p>
-          <h3 className="text-2xl sm:text-4xl font-extrabold text-gray-900 tracking-tight">{value}</h3>
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wide truncate">
+            {title}
+          </p>
+          <h3 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight mt-1.5 tabular-nums">
+            {value}
+          </h3>
+          {subtitle && (
+            <p className="text-[11px] text-gray-400 font-medium mt-1 truncate">{subtitle}</p>
+          )}
         </div>
-        <div className={`w-12 sm:w-14 h-12 sm:h-14 rounded-2xl bg-gradient-to-br ${getGradient(color)} flex items-center justify-center shadow-lg ${getShadow(color)} transform group-hover:rotate-12 transition-transform duration-300 flex-shrink-0`}>
-          <Icon className="w-5 sm:w-7 h-5 sm:h-7 text-white" />
-        </div>
-      </div>
-
-      <div className="flex items-end justify-between mt-3 sm:mt-4">
-        {trendValue !== undefined && (
-          <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-1.5">
-              {trend === 'up' ? (
-                <div className="flex items-center gap-1 text-emerald-600 bg-emerald-50 px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-sm font-bold">
-                  <TrendingUp className="w-3 sm:w-4 h-3 sm:h-4" />
-                  {trendValue}
-                </div>
-              ) : (
-                <div className="flex items-center gap-1 text-red-600 bg-red-50 px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-sm font-bold">
-                  <TrendingDown className="w-3 sm:w-4 h-3 sm:h-4" />
-                  {trendValue}
-                </div>
-              )}
-            </div>
-            {trendLabel && <span className="text-[9px] sm:text-xs text-gray-400 font-medium pl-1">{trendLabel}</span>}
+        {Icon && (
+          <div className={`w-10 h-10 rounded-xl border flex items-center justify-center flex-shrink-0 ${cfg.iconBg}`}>
+            <Icon className="w-5 h-5" />
           </div>
         )}
-
-        <div className="w-1/2 opacity-60 group-hover:opacity-100 transition-opacity">
-          <svg viewBox="0 0 100 30" className="w-full h-6 sm:h-8 drop-shadow-sm" preserveAspectRatio="none">
-            <path
-              d="M0,25 C20,20 30,10 50,15 C70,20 80,5 100,10"
-              fill="none"
-              stroke={strokeColor}
-              strokeWidth="3"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="path-animate"
-            />
-          </svg>
-        </div>
       </div>
+
+      {trendValue !== undefined && (
+        <div className="flex items-center gap-2 mt-3 pt-3 border-t border-gray-100 flex-wrap">
+          <span
+            className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full ${
+              trend === 'up' ? 'text-emerald-700 bg-emerald-50' : 'text-red-700 bg-red-50'
+            }`}
+          >
+            {trend === 'up' ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
+            {trendValue}
+          </span>
+          {trendLabel && <span className="text-[11px] text-gray-400 font-medium">{trendLabel}</span>}
+        </div>
+      )}
     </motion.div>
   );
 }
